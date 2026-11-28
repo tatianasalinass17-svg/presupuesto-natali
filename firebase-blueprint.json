@@ -1,0 +1,189 @@
+{
+  "entities": {
+    "UserBudgetProfile": {
+      "title": "UserBudgetProfile",
+      "description": "Private user profile and monthly budget configuration scoped exclusively to the authenticated owner.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the account owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name shown in the dashboard and AI assistant.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Private account email address (PII).",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "monthlyBudget": {
+          "type": "number",
+          "description": "Base monthly budget assigned by the user in Colombian Pesos (COP)."
+        },
+        "budgetConfigured": {
+          "type": "boolean",
+          "description": "Whether the user has completed the initial monthly budget onboarding step."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the user profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the user profile was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "monthlyBudget",
+        "budgetConfigured",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BudgetMovement": {
+      "title": "BudgetMovement",
+      "description": "A personal expense or income movement belonging to a single user account.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique movement document identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the account owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "description": "Movement kind.",
+          "enum": ["expense", "income"],
+          "minLength": 6,
+          "maxLength": 7
+        },
+        "day": {
+          "type": "number",
+          "description": "Day of the month (1-31)."
+        },
+        "dateISO": {
+          "type": "string",
+          "description": "Calendar date in YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "dateLabel": {
+          "type": "string",
+          "description": "Formatted Spanish display date.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "shortDateLabel": {
+          "type": "string",
+          "description": "Short axis date label.",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "weekdayLabel": {
+          "type": "string",
+          "description": "Short Spanish weekday label.",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "description": {
+          "type": "string",
+          "description": "Movement description.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "description": "Expense or income category name.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "amount": {
+          "type": "number",
+          "description": "Positive monetary amount in Colombian Pesos (COP)."
+        },
+        "createdAtLabel": {
+          "type": "string",
+          "description": "Optional human-readable registration time label.",
+          "maxLength": 40
+        },
+        "paymentMethod": {
+          "type": "string",
+          "description": "Optional payment method used for incomes.",
+          "maxLength": 40
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional user notes.",
+          "maxLength": 500
+        },
+        "timestampMs": {
+          "type": "number",
+          "description": "Client creation epoch milliseconds for intra-day sorting."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when movement was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when movement was last updated."
+        }
+      },
+      "required": [
+        "id",
+        "uid",
+        "type",
+        "day",
+        "dateISO",
+        "dateLabel",
+        "shortDateLabel",
+        "weekdayLabel",
+        "description",
+        "category",
+        "amount",
+        "timestampMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserBudgetProfile"
+      },
+      "description": "Private user budget profile document owned strictly by {userId}."
+    },
+    "/users/{userId}/movements/{movementId}": {
+      "schema": {
+        "$ref": "#/entities/BudgetMovement"
+      },
+      "description": "Private expense and income movements owned strictly by {userId}."
+    }
+  }
+}
